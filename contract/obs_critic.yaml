@@ -1,0 +1,205 @@
+groups:
+- proprio
+- contact
+- terrain
+- imu_acc
+- effort
+- privileged
+obs_dim: 201
+slots:
+- term: base_ang_vel
+  start: 0
+  end: 3
+  dims: 3
+  sdk_source: imu_state.gyroscope
+  train_noise_halfwidth: 0.2
+  clip: null
+  order: null
+- term: projected_gravity
+  start: 3
+  end: 6
+  dims: 3
+  sdk_source: f(imu_state.quaternion)
+  train_noise_halfwidth: 0.05
+  clip: null
+  order: null
+- term: command
+  start: 6
+  end: 9
+  dims: 3
+  sdk_source: 'operator: wireless_remote / cmd_vel (vx, vy, wz)'
+  train_noise_halfwidth: 0.0
+  clip: null
+  order: null
+- term: joint_pos_rel
+  start: 9
+  end: 21
+  dims: 12
+  sdk_source: motor_state[SDK].q - default_pose
+  train_noise_halfwidth: 0.03
+  clip: null
+  order: sim joint order -- permute SDK motor_state with sim_from_sdk
+- term: joint_vel
+  start: 21
+  end: 33
+  dims: 12
+  sdk_source: motor_state[SDK].dq
+  train_noise_halfwidth: 1.5
+  clip: null
+  order: sim joint order -- permute SDK motor_state with sim_from_sdk
+- term: last_action
+  start: 33
+  end: 45
+  dims: 12
+  sdk_source: policy internal (previous output)
+  train_noise_halfwidth: 0.0
+  clip: null
+  order: sim joint order -- permute SDK motor_state with sim_from_sdk
+- term: foot_contact
+  start: 45
+  end: 49
+  dims: 4
+  sdk_source: foot_force[SDK] > calibrated threshold
+  train_noise_halfwidth: 0.0
+  clip: null
+  order: sim foot order FL,FR,RL,RR -- permute SDK foot_force with feet_sim_from_sdk
+- term: height_map
+  start: 49
+  end: 166
+  dims: 117
+  sdk_source: elevation map from 4D LiDAR, 13x9 @ 0.1 m, yaw-aligned, x-major
+  train_noise_halfwidth: 0.0
+  clip: 1.0
+  order: null
+- term: base_lin_acc
+  start: 166
+  end: 169
+  dims: 3
+  sdk_source: imu_state.accelerometer
+  train_noise_halfwidth: 0.5
+  clip: null
+  order: null
+- term: joint_tau
+  start: 169
+  end: 181
+  dims: 12
+  sdk_source: motor_state[SDK].tau_est
+  train_noise_halfwidth: 0.5
+  clip: null
+  order: sim joint order -- permute SDK motor_state with sim_from_sdk
+- term: base_local_linvel
+  start: 181
+  end: 184
+  dims: 3
+  sdk_source: SIM ONLY
+  train_noise_halfwidth: 0.0
+  clip: null
+  order: null
+- term: base_height
+  start: 184
+  end: 185
+  dims: 1
+  sdk_source: SIM ONLY
+  train_noise_halfwidth: 0.0
+  clip: null
+  order: null
+- term: foot_force_norm
+  start: 185
+  end: 189
+  dims: 4
+  sdk_source: SIM ONLY (normal force / m g)
+  train_noise_halfwidth: 0.0
+  clip: 5.0
+  order: null
+- term: foot_linvel_world
+  start: 189
+  end: 201
+  dims: 12
+  sdk_source: SIM ONLY
+  train_noise_halfwidth: 0.0
+  clip: null
+  order: null
+joint_names_sim:
+- FL_hip_joint
+- FL_thigh_joint
+- FL_calf_joint
+- FR_hip_joint
+- FR_thigh_joint
+- FR_calf_joint
+- RL_hip_joint
+- RL_thigh_joint
+- RL_calf_joint
+- RR_hip_joint
+- RR_thigh_joint
+- RR_calf_joint
+joint_names_sdk:
+- FR_hip_joint
+- FR_thigh_joint
+- FR_calf_joint
+- FL_hip_joint
+- FL_thigh_joint
+- FL_calf_joint
+- RR_hip_joint
+- RR_thigh_joint
+- RR_calf_joint
+- RL_hip_joint
+- RL_thigh_joint
+- RL_calf_joint
+sim_from_sdk:
+- 3
+- 4
+- 5
+- 0
+- 1
+- 2
+- 9
+- 10
+- 11
+- 6
+- 7
+- 8
+sdk_from_sim:
+- 3
+- 4
+- 5
+- 0
+- 1
+- 2
+- 9
+- 10
+- 11
+- 6
+- 7
+- 8
+feet_sim_from_sdk:
+- 1
+- 0
+- 3
+- 2
+default_pose_sim:
+- 0.0
+- 0.8999999761581421
+- -1.7999999523162842
+- 0.0
+- 0.8999999761581421
+- -1.7999999523162842
+- 0.0
+- 0.8999999761581421
+- -1.7999999523162842
+- 0.0
+- 0.8999999761581421
+- -1.7999999523162842
+kp: 50.0
+kd: 0.5
+height_grid:
+  shape:
+  - 13
+  - 9
+  x_range:
+  - -0.5
+  - 0.7
+  y_range:
+  - -0.4
+  - 0.4
+  resolution: 0.1
+  nominal_base_height: 0.3
