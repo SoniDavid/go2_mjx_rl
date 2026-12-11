@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "go2_mjx"
+version = "0.0.1"
+requires-python = ">=3.12"
+dependencies = [
+  "jax", "mujoco>=3.6.0", "mujoco-mjx>=3.6.0", "numpy", "pyyaml",
+  "brax>=0.14.2", "ml_collections", "tensorboardX", "mediapy",
+  # Playground's JAX/MJX code lives in the frozen rss2025/ folder; pinned for reproducibility
+  "playground @ git+https://github.com/google-deepmind/mujoco_playground.git@fa0f150cb82b350a6cbca8f4f56d25e2c9b3e93a#subdirectory=rss2025",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+go2_mjx = ["xmls/*.xml", "xmls/menagerie_go2/*", "xmls/menagerie_go2/assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

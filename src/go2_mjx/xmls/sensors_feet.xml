@@ -1,0 +1,12 @@
+<!-- Foot contact sensors. Included by scenes, because geom2 must be the scene's floor.
+     data="found force": [found(1), force in contact frame(3) -- normal first]; reduce=maxforce keeps the strongest
+     foot-floor contact (MJX has no netforce reduction; a foot sphere on a plane has one contact, on an
+     hfield it can touch 2 triangles, so this can under-read by the smaller one). Real robot equivalent: LowState.foot_force[4] (raw pressure counts, EDU only). -->
+<mujoco>
+  <sensor>
+    <contact name="FL_contact" geom1="FL" geom2="floor" num="1" reduce="maxforce" data="found force"/>
+    <contact name="FR_contact" geom1="FR" geom2="floor" num="1" reduce="maxforce" data="found force"/>
+    <contact name="RL_contact" geom1="RL" geom2="floor" num="1" reduce="maxforce" data="found force"/>
+    <contact name="RR_contact" geom1="RR" geom2="floor" num="1" reduce="maxforce" data="found force"/>
+  </sensor>
+</mujoco>
