@@ -4,16 +4,22 @@ from ml_collections import config_dict
 
 from .joystick import Joystick, default_config
 from .randomize import make_randomizer
+from .rough import RoughJoystick, rough_config
+from .. import subterrains as ST
 
 # env name -> (class, default task/scene, default config)
 ENVS = {
     "Go2JoystickFlat": (Joystick, "flat", default_config),
+    "Go2JoystickRough": (RoughJoystick, "train", rough_config),  # curriculum grid, ANYmal extended set
 }
+EVAL_SCENES = ("eval_rough", "eval_extended", "eval_heldout", "eval_curbs", "eval_curbs_fine", "eval_stairs", "eval_stairs10",
+               # building stairs and the ascent / descent courses
+               "eval_stairs_real", *(f"eval_{k}" for k in ST.ASC_COURSES))
 
 
 def make_env(name: str = "Go2JoystickFlat", config: config_dict.ConfigDict | None = None, overrides: dict | None = None,
              task: str | None = None):
-  """`task` overrides the env's default scene."""
+  """`task` overrides the scene, e.g. make_env("Go2JoystickRough", task="eval_heldout") for evaluation."""
   cls, default_task, cfg_fn = ENVS[name]
   return cls(task or default_task, config or cfg_fn(), overrides)
 
@@ -27,7 +33,8 @@ def randomizer_for(env: Joystick):
 
 
 def ppo_config(name: str = "Go2JoystickFlat") -> config_dict.ConfigDict:
-  """Playground rss2025 Go1 joystick PPO settings (locomotion_params.py); num_envs sized for 8 GB."""
+  """Playground rss2025 Go1 joystick PPO settings (locomotion_params.py); num_envs sized for 8 GB.
+  Rough: same, longer (curriculum needs more steps; sized from tools/bench_env.py)."""
   cfg = config_dict.create(
       num_timesteps=200_000_000,
       num_evals=10,
@@ -54,4 +61,7 @@ def ppo_config(name: str = "Go2JoystickFlat") -> config_dict.ConfigDict:
           value_obs_key="privileged_state",
       ),
   )
+  if name == "Go2JoystickRough":
+    cfg.num_timesteps = 400_000_000
+    cfg.num_evals = 20
   return cfg
